@@ -3,8 +3,13 @@
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+// PUBLIC sandbox token from MyFatoorah's docs — test-only, no real transactions.
+// For production: set MYFATOORAH_API_KEY (your live token) and
+// MYFATOORAH_BASE_URL=https://api.myfatoorah.com in your host's env vars.
+const SANDBOX_KEY =
+  'SK_KWT_vVZlnnAqu8jRByOWaRPNId4ShzEDNt256dvnjebuyzo52dXjAfRx2ixW5umjWSUx';
 const BASE = process.env.MYFATOORAH_BASE_URL || 'https://apitest.myfatoorah.com';
-const KEY = process.env.MYFATOORAH_API_KEY;
+const KEY = process.env.MYFATOORAH_API_KEY || SANDBOX_KEY;
 
 export async function POST(req) {
   try {
