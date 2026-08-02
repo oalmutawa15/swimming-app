@@ -8,6 +8,7 @@
 // If you also set MYFATOORAH_WEBHOOK_SECRET, we additionally check the
 // myfatoorah-signature header (advisory) for defense in depth.
 import crypto from 'node:crypto';
+import { updatePaymentStatus } from '../../../lib/db';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -72,9 +73,16 @@ export async function POST(req) {
     }
   }
 
-  // This log line is your reliable record — visible in Vercel → your project →
-  // the deployment → Runtime Logs. (Swap this for a DB write to power an
-  // owner-facing payments page.)
+  // Update the saved registration (no-op if DB isn't configured).
+  if (status !== 'unknown') {
+    await updatePaymentStatus({
+      invoiceId: details.invoiceId || invoiceId,
+      reference: details.reference,
+      status,
+    });
+  }
+
+  // Reliable log record — visible in Vercel → project → deployment → Runtime Logs.
   console.log(
     '[myfatoorah-webhook]',
     JSON.stringify({

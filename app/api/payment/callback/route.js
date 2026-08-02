@@ -1,5 +1,7 @@
 // MyFatoorah redirects the parent's browser here (?paymentId=...) after payment.
 // We verify the real status server-side, then send them to a friendly result page.
+import { updatePaymentStatus } from '../../../lib/db';
+
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +39,13 @@ export async function GET(req) {
 
     const status =
       invoiceStatus === 'Paid' ? 'paid' : invoiceStatus === 'Pending' ? 'pending' : 'failed';
+
+    // Update the saved registration's status (no-op if DB isn't configured).
+    await updatePaymentStatus({
+      invoiceId: d.InvoiceId,
+      reference: d.CustomerReference,
+      status,
+    });
 
     return to(status, {
       ref: d.CustomerReference || '',

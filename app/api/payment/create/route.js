@@ -1,5 +1,7 @@
 // Creates a MyFatoorah payment and returns the hosted payment-page URL.
 // The API key stays server-side (never sent to the browser).
+import { insertRegistration } from '../../../lib/db';
+
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
@@ -26,6 +28,10 @@ export async function POST(req) {
       return Response.json({ error: 'Invalid amount.' }, { status: 400 });
     }
 
+    // Our own order reference (used to match the payment back to this signup).
+    const reference =
+      (body.reference && String(body.reference).slice(0, 100)) || `SPL-${Date.now()}`;
+
     // Build absolute callback URLs from the request origin.
     const origin =
       req.headers.get('origin') ||
@@ -37,7 +43,7 @@ export async function POST(req) {
       CustomerName: (body.name || 'Aqua Kids Parent').slice(0, 100),
       DisplayCurrencyIso: 'KWD',
       Language: body.lang === 'ar' ? 'AR' : 'EN',
-      CustomerReference: (body.reference || '').slice(0, 100),
+      CustomerReference: reference,
       CallBackUrl: `${origin}/api/payment/callback`,
       ErrorUrl: `${origin}/api/payment/callback`,
     };
@@ -66,6 +72,21 @@ export async function POST(req) {
         { status: 502 }
       );
     }
+
+    // Save the registration (pending) so it shows on the owner dashboard and can
+    // be matched to the payment result later. Never blocks the payment.
+    await insertRegistration({
+      reference,
+      parent: body.parent || null,
+      kids: body.kids || null,
+      giveaway: body.giveaway || null,
+      num_kids: body.numKids != null ? Number(body.numKids) : null,
+      amount,
+      payment_method: body.paymentMethod || null,
+      lang: body.lang === 'ar' ? 'ar' : 'en',
+      invoice_id: String(data.Data.InvoiceId),
+      payment_status: 'pending',
+    });
 
     return Response.json({
       url: data.Data.InvoiceURL,
