@@ -1,0 +1,75 @@
+// Creates a MyFatoorah payment and returns the hosted payment-page URL.
+// The API key stays server-side (never sent to the browser).
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const BASE = process.env.MYFATOORAH_BASE_URL || 'https://apitest.myfatoorah.com';
+const KEY = process.env.MYFATOORAH_API_KEY;
+
+export async function POST(req) {
+  try {
+    if (!KEY) {
+      return Response.json(
+        { error: 'Payment is not configured (missing MYFATOORAH_API_KEY).' },
+        { status: 500 }
+      );
+    }
+
+    const body = await req.json().catch(() => ({}));
+    const amount = Number(body.amount);
+    if (!amount || amount <= 0) {
+      return Response.json({ error: 'Invalid amount.' }, { status: 400 });
+    }
+
+    // Build absolute callback URLs from the request origin.
+    const origin =
+      req.headers.get('origin') ||
+      `${req.headers.get('x-forwarded-proto') || 'https'}://${req.headers.get('host')}`;
+
+    const payload = {
+      NotificationOption: 'LNK', // return a link only (no SMS/email from MyFatoorah)
+      InvoiceValue: amount,
+      CustomerName: (body.name || 'Aqua Kids Parent').slice(0, 100),
+      DisplayCurrencyIso: 'KWD',
+      Language: body.lang === 'ar' ? 'AR' : 'EN',
+      CustomerReference: (body.reference || '').slice(0, 100),
+      CallBackUrl: `${origin}/api/payment/callback`,
+      ErrorUrl: `${origin}/api/payment/callback`,
+    };
+    if (body.email) payload.CustomerEmail = String(body.email).slice(0, 100);
+    if (body.phone) {
+      payload.CustomerMobile = String(body.phone).replace(/[^0-9]/g, '').slice(-11);
+      payload.MobileCountryCode = '+965';
+    }
+
+    const res = await fetch(`${BASE}/v2/SendPayment`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => null);
+
+    if (!data || !data.IsSuccess || !data.Data || !data.Data.InvoiceURL) {
+      return Response.json(
+        {
+          error: (data && data.Message) || 'Could not start the payment.',
+          validation: data && data.ValidationErrors,
+        },
+        { status: 502 }
+      );
+    }
+
+    return Response.json({
+      url: data.Data.InvoiceURL,
+      invoiceId: data.Data.InvoiceId,
+    });
+  } catch (e) {
+    return Response.json(
+      { error: 'Payment server error.', message: String(e && e.message ? e.message : e) },
+      { status: 500 }
+    );
+  }
+}
