@@ -1,6 +1,7 @@
 // Creates a MyFatoorah payment and returns the hosted payment-page URL.
 // The API key stays server-side (never sent to the browser).
 import { insertRegistration } from '../../../lib/db';
+import { sendTelegram, formatNewRegistration } from '../../../lib/notify';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -87,6 +88,11 @@ export async function POST(req) {
       invoice_id: String(data.Data.InvoiceId),
       payment_status: 'pending',
     });
+
+    // Notify the owner's phone that a child is being registered.
+    await sendTelegram(
+      formatNewRegistration({ ...body, reference, statusLabel: 'Awaiting online payment' })
+    );
 
     return Response.json({
       url: data.Data.InvoiceURL,

@@ -1,6 +1,7 @@
 // MyFatoorah redirects the parent's browser here (?paymentId=...) after payment.
 // We verify the real status server-side, then send them to a friendly result page.
 import { updatePaymentStatus } from '../../../lib/db';
+import { sendTelegram } from '../../../lib/notify';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -46,6 +47,13 @@ export async function GET(req) {
       reference: d.CustomerReference,
       status,
     });
+
+    // Ping the owner's phone when a payment actually lands.
+    if (status === 'paid') {
+      await sendTelegram(
+        `✅ <b>Payment received</b>\n💰 ${d.InvoiceValue || ''} KWD\n👤 ${d.CustomerName || ''}\n🔖 ${d.CustomerReference || ''}`
+      );
+    }
 
     return to(status, {
       ref: d.CustomerReference || '',
