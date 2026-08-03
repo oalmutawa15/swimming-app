@@ -1582,17 +1582,37 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <sc-if value="{{ civilRead }}" hint-placeholder-val="{{ false }}">
             <sc-if value="{{ civilOk }}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:10px;padding:11px 15px;background:#eafaf1;border:1px solid #c6ecd6;border-radius:12px;margin-bottom:14px;font:600 13.5px 'Nunito',sans-serif;color:#1e7a4c"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#2ea86a;display:flex;align-items:center;justify-content:center;color:#fff;font:800 12px 'Poppins',sans-serif">✓</span>{{ t.civilReadDone }}</div></sc-if>
             <sc-if value="{{ civilErr }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;padding:11px 15px;background:#fff6ec;border:1px solid #f4dcbb;border-radius:12px;margin-bottom:14px;font:600 13.5px/1.4 'Nunito',sans-serif;color:#b4772f" data-comment-anchor="c31fab371c-div"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#e6a54e;display:flex;align-items:center;justify-content:center;color:#fff;font:800 13px 'Poppins',sans-serif">!</span>{{ t.civilErrNote }}</div></sc-if>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:4px">
-              <div style="display:flex;flex-direction:column;gap:6px" data-comment-anchor="2ad4cc8003-div">
-                <label style="font:700 14px 'Nunito',sans-serif;color:#123a5c">{{ t.fGender }}</label>
-                <div style="padding:14px 15px;border:1.5px solid #cdeae4;border-radius:12px;font:600 16px 'Nunito',sans-serif;color:#0c3b39;background:#f3faf8">{{ curGenderLabel }}</div>
+            <sc-if value="{{ civilOk }}" hint-placeholder-val="{{ true }}">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:4px">
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <label style="font:700 14px 'Nunito',sans-serif;color:#123a5c">{{ t.fGender }}</label>
+                  <div style="padding:14px 15px;border:1.5px solid #cdeae4;border-radius:12px;font:600 16px 'Nunito',sans-serif;color:#0c3b39;background:#f3faf8">{{ curGenderLabel }}</div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <label style="font:700 14px 'Nunito',sans-serif;color:#123a5c">{{ t.fAge }}</label>
+                  <div style="padding:14px 15px;border:1.5px solid #cdeae4;border-radius:12px;font:600 16px 'Nunito',sans-serif;color:#0c3b39;background:#f3faf8">{{ curAgeLabel }}</div>
+                </div>
               </div>
-              <div style="display:flex;flex-direction:column;gap:6px" data-comment-anchor="0881c70069-div">
-                <label style="font:700 14px 'Nunito',sans-serif;color:#123a5c">{{ t.fAge }}</label>
-                <div style="padding:14px 15px;border:1.5px solid #cdeae4;border-radius:12px;font:600 16px 'Nunito',sans-serif;color:#0c3b39;background:#f3faf8" data-comment-anchor="9457d57ede-select">{{ curAgeLabel }}</div>
+              <div style="font:500 12px 'Nunito',sans-serif;color:#8aa2b6;margin-top:8px">{{ t.civilLocked }}</div>
+            </sc-if>
+            <sc-if value="{{ civilErr }}" hint-placeholder-val="{{ false }}">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:4px">
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <label style="font:700 14px 'Nunito',sans-serif;color:#123a5c">{{ t.fGender }}</label>
+                  <sc-raw-select value="{{ curKid.gender }}" sc-camel-on-change="{{ on.kidGender }}" style="padding:14px 15px;border:1.5px solid #d8e6f1;border-radius:12px;font:600 16px 'Nunito',sans-serif;color:#123a5c;background-color:#fff;outline:none;width:100%;cursor:pointer" style-focus="border-color:#0f766e">
+                    <option value="">{{ t.selectPlaceholder }}</option>
+                    <sc-for list="{{ genderOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
+                  </sc-raw-select>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <label style="font:700 14px 'Nunito',sans-serif;color:#123a5c">{{ t.fAge }}</label>
+                  <sc-raw-select value="{{ curKid.age }}" sc-camel-on-change="{{ on.kidAge }}" style="padding:14px 15px;border:1.5px solid #d8e6f1;border-radius:12px;font:600 16px 'Nunito',sans-serif;color:#123a5c;background-color:#fff;outline:none;width:100%;cursor:pointer" style-focus="border-color:#0f766e">
+                    <option value="">{{ t.selectPlaceholder }}</option>
+                    <sc-for list="{{ ageOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
+                  </sc-raw-select>
+                </div>
               </div>
-            </div>
-            <div style="font:500 12px 'Nunito',sans-serif;color:#8aa2b6;margin-top:8px">{{ t.civilLocked }}</div>
+            </sc-if>
           </sc-if>
         </sc-if>
 
